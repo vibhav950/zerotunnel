@@ -151,16 +151,20 @@ err_t zt_secure_mem_init(size_t n) {
 #ifdef HAVE_LIBGCRYPT
   gcry_error_t e;
 
-  if (!gcry_check_version(GCRYPT_VERSION))
-    goto err;
+  if (!gcry_check_version(GCRYPT_VERSION)) {
+    log_error(NULL, "libgcrypt version mismatch (need version %s)", GCRYPT_VERSION);
+    return ERR_INTERNAL;
+  }
 
   /* libgcrypt can't do smaller than this size */
   n = n < SECURE_MEMORY_MIN_SIZE ? SECURE_MEMORY_MIN_SIZE : n;
 
-  if ((e = gcry_control(GCRYCTL_INIT_SECMEM, n, 0)))
+  e = gcry_control(GCRYCTL_INIT_SECMEM, n, 0);
+  if (e != GPG_ERR_NO_ERROR)
     goto err;
 
-  if ((e = gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0)))
+  e = gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);
+  if (e != GPG_ERR_NO_ERROR)
     goto err;
 
   return ERR_SUCCESS;
@@ -170,7 +174,6 @@ err:
   return ERR_INTERNAL;
 #endif /* HAVE_LIBGCRYPT */
 
-  /* Let the caller handle this */
   log_error(NULL, "no secure memory provider");
   return ERR_NOT_SUPPORTED;
 }
