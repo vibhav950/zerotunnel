@@ -19,18 +19,15 @@ dyn_stack_t *stack_new(size_t nitems, size_t item_size, float growth_factor) {
   return stack;
 }
 
-int grow_stack(dyn_stack_t *stack) {
-  if (!stack)
-    return -1;
-
+static int ATTRIBUTE_NONNULL(1) stack_grow(dyn_stack_t *stack) {
   size_t nitems = (size_t)(stack->nitems * stack->growth_factor) + 1;
 
   size_t new_size = nitems * stack->item_size;
-  if (new_size <= stack->nitems * stack->item_size)
+  if (unlikely(new_size <= stack->nitems * stack->item_size))
     return -1; /* overflow */
 
   void *data = zt_realloc(stack->data, new_size);
-  if (!data)
+  if (unlikely(!data))
     return -1;
 
   stack->data = data;
@@ -40,14 +37,14 @@ int grow_stack(dyn_stack_t *stack) {
 }
 
 int stack_push(dyn_stack_t *stack, void *item, bool allow_resize) {
-  if (!stack || !item)
+  if (unlikely(!stack || !item))
     return -1;
 
   if (stack->top >= stack->nitems) {
     if (!allow_resize)
       return -1;
 
-    if (grow_stack(stack) != 0)
+    if (unlikely(stack_grow(stack) != 0))
       return -1;
   }
 
@@ -60,10 +57,10 @@ int stack_push(dyn_stack_t *stack, void *item, bool allow_resize) {
 }
 
 int stack_pop(dyn_stack_t *stack, void *out) {
-  if (!stack || stack->top == 0)
+  if (unlikely(!stack || stack->top == 0))
     return -1;
 
-  if (out)
+  if (likely(out))
     memcpy(out, (char *)stack->data + ((stack->top - 1) * stack->item_size),
            stack->item_size);
 
@@ -73,7 +70,7 @@ int stack_pop(dyn_stack_t *stack, void *out) {
 }
 
 int stack_peek(dyn_stack_t *stack, void *out) {
-  if (!stack || !out || stack->top == 0)
+  if (unlikely(!stack || !out || stack->top == 0))
     return -1;
 
   memcpy(out, (char *)stack->data + ((stack->top - 1) * stack->item_size),
@@ -82,8 +79,15 @@ int stack_peek(dyn_stack_t *stack, void *out) {
   return 0;
 }
 
+void *stack_peek_ptr(dyn_stack_t *stack) {
+  if (unlikely(!stack || stack->top == 0))
+    return NULL;
+
+  return (char *)stack->data + ((stack->top - 1) * stack->item_size);
+}
+
 void stack_destroy(dyn_stack_t *stack) {
-  if (!stack)
+  if (unlikely(!stack))
     return;
 
   zt_free(stack->data);

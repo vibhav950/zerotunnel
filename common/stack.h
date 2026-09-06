@@ -58,6 +58,18 @@ int stack_pop(dyn_stack_t *stack, void *out);
 int stack_peek(dyn_stack_t *stack, void *out);
 
 /**
+ * Get a pointer to the top item on \p stack
+ *
+ * \note unsafe behaviour:
+ * Unlike stack_peek(), this does not copy the item, so the returned
+ * pointer is invalidated by any subsequent push()/pop(), which the
+ * calling module is responsible for.
+ *
+ * \returns Pointer to the top item, or NULL if the stack is empty.
+ */
+void *stack_peek_ptr(dyn_stack_t *stack);
+
+/**
  * Destroy \p stack and free all its associated memory
  */
 void stack_destroy(dyn_stack_t *stack);
