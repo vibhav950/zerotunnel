@@ -204,7 +204,8 @@ enum {
   ERR_ALREADY                 = -23, /* already in progress */
   ERR_FIO_READ                = -24, /* fio read failed */
   ERR_FIO_WRITE               = -25, /* fio write failed */
-  ERR_EOF                     = -26 /* end of file reached */
+  ERR_EOF                     = -26, /* end of file reached */
+  ERR_NOENT                   = -27  /* no entity / not found */
 };
 
 typedef int err_t;
